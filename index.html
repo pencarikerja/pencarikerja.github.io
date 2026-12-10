@@ -1,22 +1,1229 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" class="scroll-smooth">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Website Pertama Saya</title>
-  <style>
-    body {
-      font-family: system-ui, sans-serif;
-      max-width: 650px;
-      margin: 60px auto;
-      padding: 0 20px;
-      line-height: 1.6;
-      color: #222;
-    }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pencari Kerja Indonesia | Info Lowongan & Pengembangan Karier</title>
+    <meta name="description" content="Info Bagi Para Pencari Kerja di Indonesia - Temukan lowongan terbaru, tips CV, wawancara, dan pengembangan karier profesional.">
+    
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            800: '#3730a3',
+                            900: '#1e1b4b',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Custom CSS untuk Transisi Tab & Slideshow -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+
+        /* Animasi perpindahan tab */
+        .tab-panel {
+            display: none;
+            animation: fadeInUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        .tab-panel.active {
+            display: block;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Slideshow Transitions */
+        .slide-item {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.7s ease-in-out, transform 6s ease-out;
+            transform: scale(1.03);
+        }
+        .slide-item.active {
+            opacity: 1;
+            visibility: visible;
+            transform: scale(1);
+            z-index: 10;
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
 </head>
-<body>
-  <h1>Halo, Selamat Datang!</h1>
-  <p>Website ini di-hosting gratis menggunakan GitHub Pages.</p>
+<body class="min-h-screen flex flex-col antialiased selection:bg-indigo-600 selection:text-white">
+
+    <!-- ==================== HEADER & TAB NAVIGATION ==================== -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 md:h-20">
+                <!-- Logo Brand -->
+                <button onclick="switchTab('beranda')" class="flex items-center gap-3 text-left group focus:outline-none">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-700 to-blue-600 flex items-center justify-center text-white shadow-md shadow-indigo-500/20 group-hover:scale-105 transition-transform">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <span class="block text-lg font-extrabold tracking-tight text-slate-900 leading-none">
+                            Pencari<span class="text-indigo-600">Kerja</span>
+                        </span>
+                        <span class="block text-[11px] font-medium text-slate-500 mt-0.5">pencarikerja.github.io</span>
+                    </div>
+                </button>
+
+                <!-- Desktop Tab Menu -->
+                <nav aria-label="Menu Utama" class="hidden md:flex items-center bg-slate-100/90 p-1.5 rounded-2xl border border-slate-200/60">
+                    <button data-tab="beranda" onclick="switchTab('beranda')" class="nav-tab-btn active px-4 py-2 rounded-xl text-sm font-semibold transition-all duration-200 bg-white text-indigo-700 shadow-sm">
+                        Beranda
+                    </button>
+                    <button data-tab="lowongan" onclick="switchTab('lowongan')" class="nav-tab-btn px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:text-slate-900 transition-all duration-200">
+                        Lowongan Terbaru
+                    </button>
+                    <button data-tab="tips" onclick="switchTab('tips')" class="nav-tab-btn px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:text-slate-900 transition-all duration-200">
+                        Tips Karier
+                    </button>
+                    <button data-tab="tentang" onclick="switchTab('tentang')" class="nav-tab-btn px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:text-slate-900 transition-all duration-200">
+                        Tentang & Kontak
+                    </button>
+                </nav>
+
+                <!-- CTA Button & Mobile Menu Trigger -->
+                <div class="flex items-center gap-2">
+                    <button onclick="switchTab('lowongan')" class="hidden sm:inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm shadow-indigo-600/20 transition-all active:scale-95">
+                        <span>Cari Kerja</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
+                        </svg>
+                    </button>
+                    
+                    <!-- Hamburger Mobile -->
+                    <button id="mobile-menu-btn" onclick="toggleMobileMenu()" aria-label="Buka Menu" class="md:hidden p-2.5 rounded-xl text-slate-600 hover:bg-slate-100 focus:outline-none">
+                        <svg id="hamburger-icon" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Dropdown Tab Menu -->
+        <div id="mobile-menu" class="hidden md:hidden border-t border-slate-200 bg-white px-4 pt-3 pb-4 space-y-1.5 shadow-lg">
+            <button data-tab="beranda" onclick="switchTab('beranda'); toggleMobileMenu()" class="mobile-tab-btn w-full text-left px-4 py-3 rounded-xl text-sm font-semibold bg-indigo-50 text-indigo-700">
+                🏠 Beranda
+            </button>
+            <button data-tab="lowongan" onclick="switchTab('lowongan'); toggleMobileMenu()" class="mobile-tab-btn w-full text-left px-4 py-3 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-50">
+                💼 Lowongan Terbaru
+            </button>
+            <button data-tab="tips" onclick="switchTab('tips'); toggleMobileMenu()" class="mobile-tab-btn w-full text-left px-4 py-3 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-50">
+                📚 Tips Karier
+            </button>
+            <button data-tab="tentang" onclick="switchTab('tentang'); toggleMobileMenu()" class="mobile-tab-btn w-full text-left px-4 py-3 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-50">
+                ✉️ Tentang & Kontak
+            </button>
+        </div>
+    </header>
+
+    <!-- ==================== MAIN CONTENT AREA ==================== -->
+    <main class="flex-grow">
+
+        <!-- ========================================================= -->
+        <!-- TAB 1: BERANDA (SLIDESHOW, FITUR, LOWONGAN PILIHAN)       -->
+        <!-- ========================================================= -->
+        <section id="tab-beranda" class="tab-panel active">
+            
+            <!-- HERO SLIDESHOW CAROUSEL -->
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-8">
+                <div id="hero-carousel" class="relative w-full h-[430px] sm:h-[490px] lg:h-[540px] rounded-3xl overflow-hidden shadow-2xl bg-slate-900 select-none group">
+                    
+                    <!-- Slide 1 -->
+                    <div class="slide-item active">
+                        <img src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1600&q=80" 
+                             onerror="this.src='https://placehold.co/1600x800/1e1b4b/ffffff?text=Info+Lowongan+Kerja+Indonesia'"
+                             alt="Tim profesional berkolaborasi di kantor modern" 
+                             class="w-full h-full object-cover object-center">
+                        <div class="absolute inset-0 bg-gradient-to-r from-slate-950/90 via-slate-900/70 to-slate-900/20"></div>
+                        <div class="absolute inset-0 flex items-center px-6 sm:px-12 lg:px-16">
+                            <div class="max-w-2xl text-white space-y-5">
+                                <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-indigo-500/25 border border-indigo-400/40 text-indigo-200 backdrop-blur-sm">
+                                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                                    Portal Karier Terpercaya Indonesia
+                                </span>
+                                <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight">
+                                    Info Bagi Para <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-cyan-300">Pencari Kerja</span> di Indonesia
+                                </h1>
+                                <p class="text-sm sm:text-base lg:text-lg text-slate-200 leading-relaxed">
+                                    Temukan ribuan peluang karier terverifikasi dari perusahaan startup, BUMN, hingga multinasional di seluruh kota di Indonesia.
+                                </p>
+                                <div class="flex flex-wrap items-center gap-3 pt-2">
+                                    <button onclick="switchTab('lowongan')" class="px-6 py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm sm:text-base shadow-lg shadow-indigo-600/30 transition-all active:scale-95">
+                                        Jelajahi Lowongan
+                                    </button>
+                                    <button onclick="switchTab('tips')" class="px-6 py-3.5 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/25 backdrop-blur-md font-semibold text-sm sm:text-base transition-all">
+                                        Panduan Lolos Interview
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Slide 2 -->
+                    <div class="slide-item">
+                        <img src="https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?auto=format&fit=crop&w=1600&q=80" 
+                             onerror="this.src='https://placehold.co/1600x800/312e81/ffffff?text=Persiapkan+CV+dan+Wawancara'"
+                             alt="Profesional muda siap menghadapi wawancara kerja" 
+                             class="w-full h-full object-cover object-center">
+                        <div class="absolute inset-0 bg-gradient-to-r from-indigo-950/90 via-indigo-950/70 to-transparent"></div>
+                        <div class="absolute inset-0 flex items-center px-6 sm:px-12 lg:px-16">
+                            <div class="max-w-2xl text-white space-y-5">
+                                <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-amber-500/25 border border-amber-400/40 text-amber-200 backdrop-blur-sm">
+                                    ✨ Tingkatkan Daya Saingmu
+                                </span>
+                                <h2 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight">
+                                    Siapkan CV ATS-Friendly & Raih Pekerjaan Impian
+                                </h2>
+                                <p class="text-sm sm:text-base lg:text-lg text-slate-200 leading-relaxed">
+                                    Pelajari strategi menyusun portofolio, menjawab pertanyaan HRD dengan percaya diri, serta tips negosiasi gaji untuk fresh graduate maupun profesional.
+                                </p>
+                                <div class="flex flex-wrap items-center gap-3 pt-2">
+                                    <button onclick="switchTab('tips')" class="px-6 py-3.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm sm:text-base shadow-lg shadow-amber-500/30 transition-all active:scale-95">
+                                        Baca Tips Karier
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Slide 3 -->
+                    <div class="slide-item">
+                        <img src="https://images.unsplash.com/photo-1497215728101-856f4ea42174?auto=format&fit=crop&w=1600&q=80" 
+                             onerror="this.src='https://placehold.co/1600x800/0f172a/ffffff?text=Kerja+Remote+dan+Hybrid+Indonesia'"
+                             alt="Ruang kerja modern dan fleksibel" 
+                             class="w-full h-full object-cover object-center">
+                        <div class="absolute inset-0 bg-gradient-to-r from-slate-950/90 via-slate-900/75 to-transparent"></div>
+                        <div class="absolute inset-0 flex items-center px-6 sm:px-12 lg:px-16">
+                            <div class="max-w-2xl text-white space-y-5">
+                                <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-cyan-500/25 border border-cyan-400/40 text-cyan-200 backdrop-blur-sm">
+                                    🌐 Remote, Hybrid & On-Site
+                                </span>
+                                <h2 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight">
+                                    Peluang Kerja Fleksibel Dari Mana Saja
+                                </h2>
+                                <p class="text-sm sm:text-base lg:text-lg text-slate-200 leading-relaxed">
+                                    Temukan posisi teknologi, desain kreatif, pemasaran digital, dan administrasi dengan sistem kerja modern di berbagai perusahaan terkemuka.
+                                </p>
+                                <div class="flex flex-wrap items-center gap-3 pt-2">
+                                    <button onclick="switchTab('lowongan')" class="px-6 py-3.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-sm sm:text-base shadow-lg shadow-cyan-500/30 transition-all active:scale-95">
+                                        Lihat Posisi Tersedia
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tombol Navigasi Prev & Next -->
+                    <button onclick="prevSlide()" aria-label="Slide Sebelumnya" class="absolute left-3 sm:left-5 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-white/15 hover:bg-white/30 text-white backdrop-blur-md border border-white/25 flex items-center justify-center transition-all opacity-80 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path>
+                        </svg>
+                    </button>
+                    <button onclick="nextSlide()" aria-label="Slide Berikutnya" class="absolute right-3 sm:right-5 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-white/15 hover:bg-white/30 text-white backdrop-blur-md border border-white/25 flex items-center justify-center transition-all opacity-80 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path>
+                        </svg>
+                    </button>
+
+                    <!-- Indikator Dots -->
+                    <div class="absolute bottom-5 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2.5 bg-slate-950/40 backdrop-blur-md px-3.5 py-2 rounded-full border border-white/15">
+                        <button onclick="goToSlide(0)" aria-label="Slide 1" class="slide-dot w-7 h-2 rounded-full bg-white transition-all duration-300"></button>
+                        <button onclick="goToSlide(1)" aria-label="Slide 2" class="slide-dot w-2 h-2 rounded-full bg-white/45 hover:bg-white/80 transition-all duration-300"></button>
+                        <button onclick="goToSlide(2)" aria-label="Slide 3" class="slide-dot w-2 h-2 rounded-full bg-white/45 hover:bg-white/80 transition-all duration-300"></button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STATISTIK RINGKAS -->
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+                    <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200/80 shadow-sm flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold text-xl shrink-0">
+                            💼
+                        </div>
+                        <div>
+                            <p class="text-2xl sm:text-3xl font-extrabold text-slate-900">1.250+</p>
+                            <p class="text-xs sm:text-sm text-slate-500 font-medium">Lowongan Aktif</p>
+                        </div>
+                    </div>
+                    <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200/80 shadow-sm flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold text-xl shrink-0">
+                            🏢
+                        </div>
+                        <div>
+                            <p class="text-2xl sm:text-3xl font-extrabold text-slate-900">340+</p>
+                            <p class="text-xs sm:text-sm text-slate-500 font-medium">Perusahaan Mitra</p>
+                        </div>
+                    </div>
+                    <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200/80 shadow-sm flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center font-bold text-xl shrink-0">
+                            🏙️
+                        </div>
+                        <div>
+                            <p class="text-2xl sm:text-3xl font-extrabold text-slate-900">38</p>
+                            <p class="text-xs sm:text-sm text-slate-500 font-medium">Provinsi di Indonesia</p>
+                        </div>
+                    </div>
+                    <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200/80 shadow-sm flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center font-bold text-xl shrink-0">
+                            🎯
+                        </div>
+                        <div>
+                            <p class="text-2xl sm:text-3xl font-extrabold text-slate-900">100%</p>
+                            <p class="text-xs sm:text-sm text-slate-500 font-medium">Gratis Tanpa Biaya</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- FITUR UNGGULAN PORTAL -->
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+                <div class="text-center max-w-2xl mx-auto mb-10">
+                    <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Mengapa Memilih Kami</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Pendamping Lengkap Perjalanan Kariermu</h2>
+                    <p class="text-slate-600 text-sm sm:text-base mt-2">Dirancang khusus untuk mempermudah pencari kerja di Indonesia menemukan peluang yang valid dan terpercaya.</p>
+                </div>
+
+                <div class="grid md:grid-cols-3 gap-6">
+                    <div class="bg-white p-7 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition-shadow">
+                        <div class="w-12 h-12 rounded-2xl bg-indigo-600 text-white flex items-center justify-center mb-5 shadow-md shadow-indigo-600/20">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-900 mb-2">Informasi Lowongan Terkurasi</h3>
+                        <p class="text-sm text-slate-600 leading-relaxed">Setiap informasi lowongan kerja dilengkapi detail kualifikasi, lokasi penempatan, sistem kerja, serta informasi kontak rekrutmen resmi.</p>
+                    </div>
+
+                    <div class="bg-white p-7 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition-shadow">
+                        <div class="w-12 h-12 rounded-2xl bg-blue-600 text-white flex items-center justify-center mb-5 shadow-md shadow-blue-600/20">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+                            </svg>
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-900 mb-2">Edukasi & Tips Karier Praktis</h3>
+                        <p class="text-sm text-slate-600 leading-relaxed">Panduan langkah demi langkah membuat CV ATS, portofolio digital, hingga simulasi jawaban wawancara HRD dan User.</p>
+                    </div>
+
+                    <div class="bg-white p-7 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition-shadow">
+                        <div class="w-12 h-12 rounded-2xl bg-emerald-600 text-white flex items-center justify-center mb-5 shadow-md shadow-emerald-600/20">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+                            </svg>
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-900 mb-2">Bebas Penipuan Rekrutmen</h3>
+                        <p class="text-sm text-slate-600 leading-relaxed">Kami mengedukasi pencari kerja untuk menghindari lowongan palsu yang memungut biaya transportasi atau administrasi.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RINGKASAN LOWONGAN PILIHAN DI BERANDA -->
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-14">
+                <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Kesempatan Terbaru</span>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Lowongan Pilihan Minggu Ini</h2>
+                    </div>
+                    <button onclick="switchTab('lowongan')" class="inline-flex items-center gap-1.5 text-sm font-bold text-indigo-600 hover:text-indigo-800 transition-colors">
+                        <span>Lihat Semua Lowongan</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path>
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- Container Kartu Ringkasan (Di-render via JS) -->
+                <div id="featured-jobs-grid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TAB 2: LOWONGAN TERBARU (FILTER KATEGORI & DETAIL MODAL)  -->
+        <!-- ========================================================= -->
+        <section id="tab-lowongan" class="tab-panel">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+                <!-- Header Tab Lowongan -->
+                <div class="bg-gradient-to-r from-indigo-900 via-indigo-800 to-blue-900 rounded-3xl p-6 sm:p-10 text-white mb-8 shadow-lg">
+                    <div class="max-w-3xl">
+                        <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-white/15 text-indigo-100 mb-3">
+                            Update Harian • Seluruh Indonesia
+                        </span>
+                        <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight">Daftar Lowongan Kerja Terbaru</h1>
+                        <p class="text-indigo-100 text-sm sm:text-base mt-2">
+                            Pilih kategori bidang pekerjaan yang sesuai dengan keahlian dan minatmu, lalu klik detail untuk melihat kualifikasi lengkap.
+                        </p>
+                    </div>
+
+                    <!-- Search & Filter Bar -->
+                    <div class="mt-6 flex flex-col md:flex-row gap-3">
+                        <div class="relative flex-grow">
+                            <svg class="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                            </svg>
+                            <input type="text" id="job-search-input" oninput="filterJobs()" placeholder="Cari posisi, perusahaan, atau kota (misal: Jakarta, UI/UX)..." class="w-full pl-11 pr-4 py-3 rounded-xl bg-white text-slate-900 placeholder-slate-400 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-400">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tombol Filter Kategori -->
+                <div class="flex flex-wrap items-center gap-2 mb-6" id="category-filter-bar">
+                    <button onclick="setJobCategory('Semua')" data-cat="Semua" class="cat-btn active px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 text-white shadow-sm transition-all">
+                        Semua Kategori
+                    </button>
+                    <button onclick="setJobCategory('IT & Tech')" data-cat="IT & Tech" class="cat-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition-all">
+                        💻 IT & Tech
+                    </button>
+                    <button onclick="setJobCategory('Desain')" data-cat="Desain" class="cat-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition-all">
+                        🎨 Desain & Kreatif
+                    </button>
+                    <button onclick="setJobCategory('Pemasaran')" data-cat="Pemasaran" class="cat-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition-all">
+                        📈 Pemasaran & Sales
+                    </button>
+                    <button onclick="setJobCategory('Administrasi')" data-cat="Administrasi" class="cat-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition-all">
+                        🗂️ Administrasi & Keuangan
+                    </button>
+                </div>
+
+                <!-- Info Jumlah Hasil -->
+                <div class="flex items-center justify-between mb-4">
+                    <p id="job-count-label" class="text-sm font-medium text-slate-600">Menampilkan semua lowongan</p>
+                </div>
+
+                <!-- Grid Kartu Lowongan Lengkap -->
+                <div id="all-jobs-grid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TAB 3: TIPS KARIER (PANDUAN CV, INTERVIEW, SKILL)         -->
+        <!-- ========================================================= -->
+        <section id="tab-tips" class="tab-panel">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+                <div class="max-w-3xl mb-10">
+                    <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Pusat Pengembangan Diri</span>
+                    <h1 class="text-2xl sm:text-4xl font-extrabold text-slate-900 mt-1">Tips Karier & Panduan Melamar Kerja</h1>
+                    <p class="text-slate-600 text-sm sm:text-base mt-2">
+                        Bekali dirimu dengan pengetahuan praktis mulai dari penyusunan Curriculum Vitae (CV) hingga teknik menjawab pertanyaan wawancara kerja.
+                    </p>
+                </div>
+
+                <div class="grid md:grid-cols-3 gap-6 mb-10">
+                    <!-- Artikel 1 -->
+                    <article class="bg-white rounded-2xl border border-slate-200/80 overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col">
+                        <img src="https://images.unsplash.com/photo-1586281380349-632531db7ed4?auto=format&fit=crop&w=800&q=80" 
+                             onerror="this.src='https://placehold.co/800x450/4f46e5/ffffff?text=Panduan+CV+ATS'"
+                             alt="Menulis CV ATS Friendly" class="w-full h-48 object-cover">
+                        <div class="p-6 flex-grow flex flex-col justify-between">
+                            <div>
+                                <span class="inline-block px-2.5 py-1 rounded-lg text-xs font-semibold bg-indigo-50 text-indigo-700 mb-3">Panduan CV</span>
+                                <h3 class="text-lg font-bold text-slate-900 mb-2">Cara Membuat CV ATS-Friendly yang Dilirik HRD</h3>
+                                <p class="text-sm text-slate-600 leading-relaxed mb-4">
+                                    Gunakan struktur standar 1-2 halaman, cantumkan kata kunci yang relevan dengan deskripsi pekerjaan, serta tuliskan pencapaian terukur dengan angka.
+                                </p>
+                            </div>
+                            <button onclick="openArticleModal(0)" class="w-full py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-indigo-600 hover:text-white text-slate-800 text-sm font-semibold transition-colors">
+                                Baca Panduan Lengkap
+                            </button>
+                        </div>
+                    </article>
+
+                    <!-- Artikel 2 -->
+                    <article class="bg-white rounded-2xl border border-slate-200/80 overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col">
+                        <img src="https://images.unsplash.com/photo-1551836022-d5d88e9218df?auto=format&fit=crop&w=800&q=80" 
+                             onerror="this.src='https://placehold.co/800x450/0284c7/ffffff?text=Teknik+Wawancara+STAR'"
+                             alt="Wawancara Kerja" class="w-full h-48 object-cover">
+                        <div class="p-6 flex-grow flex flex-col justify-between">
+                            <div>
+                                <span class="inline-block px-2.5 py-1 rounded-lg text-xs font-semibold bg-sky-50 text-sky-700 mb-3">Wawancara Kerja</span>
+                                <h3 class="text-lg font-bold text-slate-900 mb-2">Menguasai Metode STAR Saat Interview HRD & User</h3>
+                                <p class="text-sm text-slate-600 leading-relaxed mb-4">
+                                    Pelajari pola Situation, Task, Action, dan Result untuk menjelaskan pengalaman organisasi, magang, maupun proyek sebelumnya secara terstruktur.
+                                </p>
+                            </div>
+                            <button onclick="openArticleModal(1)" class="w-full py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-indigo-600 hover:text-white text-slate-800 text-sm font-semibold transition-colors">
+                                Baca Panduan Lengkap
+                            </button>
+                        </div>
+                    </article>
+
+                    <!-- Artikel 3 -->
+                    <article class="bg-white rounded-2xl border border-slate-200/80 overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col">
+                        <img src="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=800&q=80" 
+                             onerror="this.src='https://placehold.co/800x450/059669/ffffff?text=Pengembangan+Skill+Digital'"
+                             alt="Pengembangan Skill Digital" class="w-full h-48 object-cover">
+                        <div class="p-6 flex-grow flex flex-col justify-between">
+                            <div>
+                                <span class="inline-block px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-700 mb-3">Pengembangan Skill</span>
+                                <h3 class="text-lg font-bold text-slate-900 mb-2">5 Skill Digital Paling Dicari Perusahaan Indonesia</h3>
+                                <p class="text-sm text-slate-600 leading-relaxed mb-4">
+                                    Mulai dari analisis data dasar, komunikasi digital, hingga pemanfaatan perangkat AI untuk meningkatkan produktivitas kerja sehari-hari.
+                                </p>
+                            </div>
+                            <button onclick="openArticleModal(2)" class="w-full py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-indigo-600 hover:text-white text-slate-800 text-sm font-semibold transition-colors">
+                                Baca Panduan Lengkap
+                            </button>
+                        </div>
+                    </article>
+                </div>
+
+                <!-- Checklist Cepat Pencari Kerja -->
+                <div class="bg-indigo-50 border border-indigo-100 rounded-3xl p-6 sm:p-8">
+                    <h3 class="text-xl font-extrabold text-indigo-950 mb-4">✅ Checklist Sebelum Mengirim Lamaran Kerja</h3>
+                    <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
+                        <div class="bg-white p-4 rounded-2xl shadow-sm border border-indigo-100">
+                            <p class="font-bold text-slate-900 mb-1">1. Format File PDF</p>
+                            <p class="text-slate-600">Simpan CV dalam format PDF dengan nama file rapi seperti <code>CV_NamaLengkap_Posisi.pdf</code>.</p>
+                        </div>
+                        <div class="bg-white p-4 rounded-2xl shadow-sm border border-indigo-100">
+                            <p class="font-bold text-slate-900 mb-1">2. Subjek Email Jelas</p>
+                            <p class="text-slate-600">Tulis subjek email sesuai format yang diminta perusahaan dan sertakan pengantar singkat yang sopan.</p>
+                        </div>
+                        <div class="bg-white p-4 rounded-2xl shadow-sm border border-indigo-100">
+                            <p class="font-bold text-slate-900 mb-1">3. Cek Kredibilitas</p>
+                            <p class="text-slate-600">Pastikan alamat email rekrutmen menggunakan domain resmi perusahaan, bukan pesan berantai mencurigakan.</p>
+                        </div>
+                        <div class="bg-white p-4 rounded-2xl shadow-sm border border-indigo-100">
+                            <p class="font-bold text-slate-900 mb-1">4. Siapkan Portofolio</p>
+                            <p class="text-slate-600">Sertakan tautan LinkedIn, GitHub, atau Google Drive hasil karya terbaikmu yang dapat diakses publik.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TAB 4: TENTANG & KONTAK (MISI & FORMULIR INTERAKTIF)      -->
+        <!-- ========================================================= -->
+        <section id="tab-tentang" class="tab-panel">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+                <div class="grid lg:grid-cols-12 gap-8 items-start">
+                    
+                    <!-- Kolom Kiri: Profil & Misi -->
+                    <div class="lg:col-span-6 space-y-6">
+                        <span class="inline-block px-3.5 py-1.5 rounded-full text-xs font-bold bg-indigo-100 text-indigo-700">
+                            Tentang pencarikerja.github.io
+                        </span>
+                        <h1 class="text-2xl sm:text-4xl font-extrabold text-slate-900 leading-tight">
+                            Menjembatani Talenta Indonesia dengan Peluang Karier Terbaik
+                        </h1>
+                        <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+                            <strong>Pencari Kerja Indonesia</strong> hadir sebagai inisiatif portal informasi terbuka yang menyajikan kabar lowongan kerja terbaru, wawasan pengembangan karier, serta edukasi persiapan dunia kerja bagi lulusan baru (fresh graduate) maupun profesional berpengalaman.
+                        </p>
+
+                        <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+                            <h3 class="text-lg font-bold text-slate-900">Misi Utama Kami</h3>
+                            <ul class="space-y-3 text-sm text-slate-600">
+                                <li class="flex items-start gap-3">
+                                    <span class="w-6 h-6 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold text-xs shrink-0 mt-0.5">1</span>
+                                    <span>Menyediakan akses informasi lowongan kerja yang mudah dibaca, cepat diakses, dan ramah perangkat seluler.</span>
+                                </li>
+                                <li class="flex items-start gap-3">
+                                    <span class="w-6 h-6 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold text-xs shrink-0 mt-0.5">2</span>
+                                    <span>Membantu pencari kerja meningkatkan kualitas CV dan kesiapan wawancara melalui artikel praktis.</span>
+                                </li>
+                                <li class="flex items-start gap-3">
+                                    <span class="w-6 h-6 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold text-xs shrink-0 mt-0.5">3</span>
+                                    <span>Mendorong ekosistem rekrutmen yang transparan dan bebas pungutan liar bagi seluruh pelamar di Indonesia.</span>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <div class="grid sm:grid-cols-2 gap-4">
+                            <div class="bg-white p-5 rounded-2xl border border-slate-200/80">
+                                <p class="text-xs font-semibold text-slate-400 uppercase">Email Redaksi & Kerja Sama</p>
+                                <p class="text-sm font-bold text-slate-900 mt-1">halo@pencarikerja.id</p>
+                            </div>
+                            <div class="bg-white p-5 rounded-2xl border border-slate-200/80">
+                                <p class="text-xs font-semibold text-slate-400 uppercase">Lokasi Operasional</p>
+                                <p class="text-sm font-bold text-slate-900 mt-1">Jakarta & Seluruh Indonesia</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Kolom Kanan: Formulir Kontak Interaktif -->
+                    <div class="lg:col-span-6">
+                        <div class="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200/90 shadow-lg">
+                            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mb-1">Hubungi Kami / Pasang Info Lowongan</h2>
+                            <p class="text-sm text-slate-500 mb-6">Punya pertanyaan, saran, atau ingin membagikan informasi lowongan resmi perusahaan Anda? Kirim pesan melalui formulir berikut.</p>
+
+                            <form id="contact-form" onsubmit="handleContactSubmit(event)" class="space-y-4">
+                                <div>
+                                    <label for="sender-name" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Nama Lengkap</label>
+                                    <input type="text" id="sender-name" required placeholder="Masukkan nama Anda" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:border-transparent">
+                                </div>
+
+                                <div class="grid sm:grid-cols-2 gap-4">
+                                    <div>
+                                        <label for="sender-email" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Alamat Email</label>
+                                        <input type="email" id="sender-email" required placeholder="nama@email.com" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:border-transparent">
+                                    </div>
+                                    <div>
+                                        <label for="sender-topic" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Keperluan</label>
+                                        <select id="sender-topic" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-600">
+                                            <option value="Pertanyaan Umum">Pertanyaan Pencari Kerja</option>
+                                            <option value="Kirim Lowongan">Kirim Info Lowongan Perusahaan</option>
+                                            <option value="Saran & Masukan">Saran & Masukan Website</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label for="sender-message" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Pesan Anda</label>
+                                    <textarea id="sender-message" rows="4" required placeholder="Tuliskan detail pesan atau informasi lowongan..." class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:border-transparent"></textarea>
+                                </div>
+
+                                <button type="submit" class="w-full py-3.5 px-6 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-md shadow-indigo-600/20 transition-all active:scale-[0.99]">
+                                    Kirim Pesan Sekarang
+                                </button>
+                            </form>
+
+                            <!-- Notifikasi Sukses Form -->
+                            <div id="contact-success-box" class="hidden mt-5 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm flex items-start gap-3">
+                                <span class="text-lg">✅</span>
+                                <div>
+                                    <p class="font-bold">Terima kasih! Pesan Anda telah tercatat.</p>
+                                    <p class="text-xs mt-0.5 text-emerald-700">Tim redaksi Pencari Kerja Indonesia akan segera meninjau pesan Anda.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==================== MODAL DETAIL LOWONGAN & LAMAR ==================== -->
+    <div id="job-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+        <div class="bg-white w-full max-w-xl rounded-3xl shadow-2xl border border-slate-200 overflow-hidden animate-[fadeInUp_0.25s_ease-out]">
+            <div class="p-6 sm:p-7 border-b border-slate-100 flex items-start justify-between gap-4">
+                <div>
+                    <span id="modal-job-category" class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 mb-2">Kategori</span>
+                    <h3 id="modal-job-title" class="text-xl sm:text-2xl font-extrabold text-slate-900">Judul Posisi</h3>
+                    <p id="modal-job-company" class="text-sm font-medium text-slate-600 mt-0.5">Nama Perusahaan • Lokasi</p>
+                </div>
+                <button onclick="closeJobModal()" aria-label="Tutup Modal" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="p-6 sm:p-7 space-y-4 max-h-[65vh] overflow-y-auto text-sm text-slate-600">
+                <div class="grid grid-cols-2 gap-3 bg-slate-50 p-4 rounded-2xl border border-slate-200/60">
+                    <div>
+                        <span class="block text-xs text-slate-400 font-semibold">Tipe Kerja</span>
+                        <span id="modal-job-type" class="font-bold text-slate-800">Full-Time</span>
+                    </div>
+                    <div>
+                        <span class="block text-xs text-slate-400 font-semibold">Estimasi Gaji</span>
+                        <span id="modal-job-salary" class="font-bold text-emerald-700">Kompetitif</span>
+                    </div>
+                </div>
+
+                <div>
+                    <h4 class="font-bold text-slate-900 mb-1.5">Deskripsi Pekerjaan</h4>
+                    <p id="modal-job-desc" class="leading-relaxed"></p>
+                </div>
+
+                <div>
+                    <h4 class="font-bold text-slate-900 mb-1.5">Kualifikasi Utama</h4>
+                    <ul id="modal-job-reqs" class="list-disc pl-5 space-y-1"></ul>
+                </div>
+
+                <!-- Kotak Konfirmasi Lamaran Cepat -->
+                <div id="apply-feedback" class="hidden p-4 rounded-2xl bg-indigo-50 border border-indigo-200 text-indigo-900">
+                    <p class="font-bold text-sm">🎉 Simulasi Lamaran Berhasil Dikirim!</p>
+                    <p class="text-xs mt-1">Siapkan CV PDF terbaru Anda. Pada halaman produksi, tombol ini dapat diarahkan langsung ke email HRD atau portal rekrutmen perusahaan.</p>
+                </div>
+            </div>
+
+            <div class="p-5 sm:px-7 bg-slate-50 border-t border-slate-200/80 flex flex-wrap items-center justify-end gap-3">
+                <button onclick="closeJobModal()" class="px-5 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-semibold text-sm hover:bg-slate-100 transition-colors">
+                    Tutup
+                </button>
+                <button id="modal-apply-btn" onclick="triggerApplyFeedback()" class="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-md shadow-indigo-600/20 transition-all">
+                    Lamar Posisi Ini
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL ARTIKEL TIPS KARIER ==================== -->
+    <div id="article-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+        <div class="bg-white w-full max-w-xl rounded-3xl shadow-2xl border border-slate-200 overflow-hidden animate-[fadeInUp_0.25s_ease-out]">
+            <div class="p-6 border-b border-slate-100 flex items-start justify-between gap-4">
+                <div>
+                    <span id="modal-art-tag" class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 mb-2">Tips</span>
+                    <h3 id="modal-art-title" class="text-xl font-extrabold text-slate-900">Judul Artikel</h3>
+                </div>
+                <button onclick="closeArticleModal()" aria-label="Tutup Artikel" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+            <div id="modal-art-body" class="p-6 space-y-3 text-sm text-slate-600 leading-relaxed max-h-[65vh] overflow-y-auto"></div>
+            <div class="p-5 bg-slate-50 border-t border-slate-200/80 flex justify-end">
+                <button onclick="closeArticleModal()" class="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm">
+                    Selesai Membaca
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="bg-slate-900 text-slate-300 border-t border-slate-800 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <div class="grid md:grid-cols-4 gap-8 pb-8 border-b border-slate-800">
+                <div class="md:col-span-2 space-y-3">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-9 h-9 rounded-xl bg-indigo-600 flex items-center justify-center text-white font-bold">
+                            PK
+                        </div>
+                        <span class="text-lg font-extrabold text-white">PencariKerja<span class="text-indigo-400">.github.io</span></span>
+                    </div>
+                    <p class="text-sm text-slate-400 max-w-md leading-relaxed">
+                        Info Bagi Para Pencari Kerja di Indonesia. Menyajikan informasi lowongan kerja terkurasi, panduan CV, dan tips pengembangan karier secara gratis.
+                    </p>
+                </div>
+
+                <div>
+                    <h4 class="text-sm font-bold text-white uppercase tracking-wider mb-3">Navigasi Cepat</h4>
+                    <ul class="space-y-2 text-sm">
+                        <li><button onclick="switchTab('beranda')" class="hover:text-white transition-colors">Beranda</button></li>
+                        <li><button onclick="switchTab('lowongan')" class="hover:text-white transition-colors">Lowongan Terbaru</button></li>
+                        <li><button onclick="switchTab('tips')" class="hover:text-white transition-colors">Tips Karier</button></li>
+                        <li><button onclick="switchTab('tentang')" class="hover:text-white transition-colors">Tentang & Kontak</button></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="text-sm font-bold text-white uppercase tracking-wider mb-3">Kategori Populer</h4>
+                    <ul class="space-y-2 text-sm">
+                        <li><button onclick="switchTab('lowongan'); setJobCategory('IT & Tech')" class="hover:text-white transition-colors">IT & Teknologi</button></li>
+                        <li><button onclick="switchTab('lowongan'); setJobCategory('Desain')" class="hover:text-white transition-colors">Desain & Kreatif</button></li>
+                        <li><button onclick="switchTab('lowongan'); setJobCategory('Pemasaran')" class="hover:text-white transition-colors">Digital Marketing</button></li>
+                        <li><button onclick="switchTab('lowongan'); setJobCategory('Administrasi')" class="hover:text-white transition-colors">Administrasi & Finance</button></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
+                <p>&copy; <span id="current-year"></span> Pencari Kerja Indonesia (pencarikerja.github.io). Hak Cipta Dilindungi.</p>
+                <p>Dihosting dengan GitHub Pages • Waspada Penipuan Berkedok Lowongan Kerja</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ==================== JAVASCRIPT LOGIC ==================== -->
+    <script>
+        // Set Tahun Dinamis di Footer
+        document.getElementById('current-year').textContent = new Date().getFullYear();
+
+        /* -----------------------------------------------------------
+           1. DATA LOWONGAN KERJA & ARTIKEL TIPS KARIER
+        ----------------------------------------------------------- */
+        const jobsData = [
+            {
+                id: 1,
+                title: "Frontend Web Developer (React / Next.js)",
+                company: "PT Nusantara Digital Solusi",
+                location: "Jakarta Selatan (Hybrid)",
+                category: "IT & Tech",
+                type: "Full-Time",
+                salary: "Rp 9.000.000 - Rp 14.000.000",
+                posted: "2 jam yang lalu",
+                featured: true,
+                description: "Mengembangkan antarmuka aplikasi web modern yang cepat, responsif, dan ramah pengguna untuk platform layanan publik dan bisnis di Indonesia.",
+                requirements: [
+                    "Menguasai HTML5, CSS3, JavaScript (ES6+), dan React.js.",
+                    "Terbiasa menggunakan Tailwind CSS dan integrasi REST API.",
+                    "Memahami kontrol versi Git dan kolaborasi tim agile.",
+                    "Terbuka untuk fresh graduate dengan portofolio proyek web yang kuat."
+                ]
+            },
+            {
+                id: 2,
+                title: "UI/UX & Graphic Designer",
+                company: "Kreasi Karya Indonesia",
+                location: "Bandung / Remote",
+                category: "Desain",
+                type: "Full-Time",
+                salary: "Rp 7.000.000 - Rp 10.500.000",
+                posted: "5 jam yang lalu",
+                featured: true,
+                description: "Merancang wireframe, prototipe interaktif, serta aset visual kampanye digital yang konsisten dengan identitas merek perusahaan.",
+                requirements: [
+                    "Mahir menggunakan Figma, Adobe Illustrator, dan Photoshop.",
+                    "Memahami prinsip desain responsif dan aksesibilitas pengguna.",
+                    "Memiliki portofolio studi kasus UI/UX atau desain grafis."
+                ]
+            },
+            {
+                id: 3,
+                title: "Digital Marketing & Content Specialist",
+                company: "PT Maju Bersama Niaga",
+                location: "Surabaya (On-Site)",
+                category: "Pemasaran",
+                type: "Full-Time",
+                salary: "Rp 6.000.000 - Rp 8.500.000",
+                posted: "1 hari yang lalu",
+                featured: true,
+                description: "Mengelola strategi kampanye media sosial, SEO artikel blog, serta analisis performa iklan digital untuk meningkatkan pertumbuhan pelanggan.",
+                requirements: [
+                    "Pengalaman minimal 1 tahun di bidang Digital Marketing / Social Media.",
+                    "Memahami Meta Ads, Google Analytics, dan copywriting persuasif.",
+                    "Kreatif, komunikatif, dan mampu membaca metrik kampanye."
+                ]
+            },
+            {
+                id: 4,
+                title: "Staf Administrasi & Keuangan",
+                company: "CV Sentosa Logistik Nusantara",
+                location: "Bekasi, Jawa Barat",
+                category: "Administrasi",
+                type: "Full-Time",
+                salary: "Rp 5.500.000 - Rp 7.000.000",
+                posted: "1 hari yang lalu",
+                featured: false,
+                description: "Bertanggung jawab atas pencatatan administrasi operasional harian, verifikasi invoice, serta penyusunan laporan keuangan bulanan.",
+                requirements: [
+                    "Pendidikan minimal D3/S1 Akuntansi, Manajemen, atau Administrasi.",
+                    "Menguasai Microsoft Excel (VLOOKUP, Pivot Table) dengan baik.",
+                    "Teliti, jujur, dan terbiasa bekerja dengan tenggat waktu."
+                ]
+            },
+            {
+                id: 5,
+                title: "Backend Node.js & Cloud Engineer",
+                company: "Awan Teknologi Indonesia",
+                location: "Yogyakarta (Hybrid)",
+                category: "IT & Tech",
+                type: "Full-Time",
+                salary: "Rp 10.000.000 - Rp 16.000.000",
+                posted: "2 hari yang lalu",
+                featured: false,
+                description: "Membangun layanan API berskala tinggi, mengelola basis data PostgreSQL, serta memastikan keandalan infrastruktur cloud.",
+                requirements: [
+                    "Pengalaman membangun REST/GraphQL API dengan Node.js atau Go.",
+                    "Memahami desain database relasional (PostgreSQL/MySQL) dan Redis.",
+                    "Familiar dengan Docker dan CI/CD pipeline."
+                ]
+            },
+            {
+                id: 6,
+                title: "Social Media Video Editor",
+                company: "Media Talenta Muda",
+                location: "Jakarta Barat (Hybrid)",
+                category: "Desain",
+                type: "Kontrak / Full-Time",
+                salary: "Rp 5.500.000 - Rp 8.000.000",
+                posted: "3 hari yang lalu",
+                featured: false,
+                description: "Memproduksi konten video pendek edukatif seputar dunia kerja dan pengembangan diri untuk TikTok, Instagram Reels, dan YouTube Shorts.",
+                requirements: [
+                    "Menguasai CapCut Desktop, Adobe Premiere Pro, atau After Effects.",
+                    "Peka terhadap tren audio, pacing video, dan storytelling visual.",
+                    "Sertakan tautan portofolio video yang pernah dibuat."
+                ]
+            }
+        ];
+
+        const articlesData = [
+            {
+                tag: "Panduan CV",
+                title: "Cara Membuat CV ATS-Friendly yang Dilirik HRD",
+                content: `
+                    <p><strong>Applicant Tracking System (ATS)</strong> adalah perangkat lunak yang digunakan banyak perusahaan untuk menyaring ratusan CV pelamar secara otomatis sebelum dibaca oleh perekrut.</p>
+                    <h4 class="font-bold text-slate-900 pt-2">Langkah Menyusun CV ATS:</h4>
+                    <ul class="list-disc pl-5 space-y-1.5">
+                        <li><strong>Gunakan Tata Letak Satu Kolom:</strong> Hindari tabel rumit, grafik persentase keahlian, atau ikon berlebihan yang sulit dibaca mesin pemindai teks.</li>
+                        <li><strong>Gunakan Judul Bagian Standar:</strong> Seperti <em>Ringkasan Profil</em>, <em>Pengalaman Kerja</em>, <em>Pendidikan</em>, dan <em>Keterampilan</em>.</li>
+                        <li><strong>Tulis Dampak dengan Angka:</strong> Contoh: <em>"Mengelola akun media sosial dan meningkatkan interaksi sebesar 35% dalam 3 bulan."</em></li>
+                        <li><strong>Sesuaikan Kata Kunci:</strong> Masukkan istilah teknis yang tercantum pada kualifikasi lowongan yang Anda lamar.</li>
+                    </ul>
+                `
+            },
+            {
+                tag: "Wawancara Kerja",
+                title: "Menguasai Metode STAR Saat Interview HRD & User",
+                content: `
+                    <p>Ketika pewawancara bertanya <em>"Ceritakan pengalaman Anda menyelesaikan masalah sulit di tim"</em>, gunakan kerangka <strong>STAR</strong> agar jawaban Anda terstruktur dan meyakinkan.</p>
+                    <ul class="list-disc pl-5 space-y-1.5 pt-2">
+                        <li><strong>S (Situation):</strong> Jelaskan konteks atau latar belakang situasi yang terjadi secara singkat.</li>
+                        <li><strong>T (Task):</strong> Jelaskan tanggung jawab atau target spesifik yang harus Anda selesaikan.</li>
+                        <li><strong>A (Action):</strong> Uraikan langkah nyata yang <em>Anda</em> ambil untuk mengatasi tantangan tersebut.</li>
+                        <li><strong>R (Result):</strong> Sampaikan hasil positif yang dicapai serta pelajaran yang didapat.</li>
+                    </ul>
+                `
+            },
+            {
+                tag: "Pengembangan Skill",
+                title: "5 Skill Digital Paling Dicari Perusahaan Indonesia",
+                content: `
+                    <p>Transformasi digital membuat hampir seluruh sektor industri membutuhkan kandidat yang adaptif terhadap teknologi.</p>
+                    <ol class="list-decimal pl-5 space-y-1.5 pt-2">
+                        <li><strong>Pengolahan & Analisis Data:</strong> Kemampuan mengolah spreadsheet (Excel/Google Sheets) hingga visualisasi data dasar.</li>
+                        <li><strong>Komunikasi Digital & Kolaborasi Jarak Jauh:</strong> Efektif berkomunikasi melalui email profesional, dokumen kolaboratif, dan rapat daring.</li>
+                        <li><strong>Pemanfaatan Produktivitas AI:</strong> Menggunakan alat bantu kecerdasan buatan untuk riset, penyusunan draf, dan efisiensi kerja secara etis.</li>
+                        <li><strong>Pemasaran Digital & Pembuatan Konten:</strong> Memahami perilaku audiens digital dan dasar-dasar SEO.</li>
+                        <li><strong>Manajemen Proyek Dasar:</strong> Mampu mengatur prioritas tugas menggunakan Trello, Notion, atau Jira.</li>
+                    </ol>
+                `
+            }
+        ];
+
+        /* -----------------------------------------------------------
+           2. NAVIGASI TAB MENU TANPA RELOAD
+        ----------------------------------------------------------- */
+        function switchTab(tabName) {
+            // Sembunyikan semua panel tab
+            document.querySelectorAll('.tab-panel').forEach(panel => {
+                panel.classList.remove('active');
+            });
+
+            // Tampilkan panel target
+            const targetPanel = document.getElementById(`tab-${tabName}`);
+            if (targetPanel) {
+                targetPanel.classList.add('active');
+            }
+
+            // Update gaya tombol navigasi desktop
+            document.querySelectorAll('.nav-tab-btn').forEach(btn => {
+                if (btn.dataset.tab === tabName) {
+                    btn.classList.add('bg-white', 'text-indigo-700', 'shadow-sm');
+                    btn.classList.remove('text-slate-600');
+                } else {
+                    btn.classList.remove('bg-white', 'text-indigo-700', 'shadow-sm');
+                    btn.classList.add('text-slate-600');
+                }
+            });
+
+            // Update gaya tombol navigasi mobile
+            document.querySelectorAll('.mobile-tab-btn').forEach(btn => {
+                if (btn.dataset.tab === tabName) {
+                    btn.classList.add('bg-indigo-50', 'text-indigo-700');
+                    btn.classList.remove('text-slate-700');
+                } else {
+                    btn.classList.remove('bg-indigo-50', 'text-indigo-700');
+                    btn.classList.add('text-slate-700');
+                }
+            });
+
+            // Gulir lembut ke atas halaman
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        }
+
+        /* -----------------------------------------------------------
+           3. HERO SLIDESHOW CAROUSEL (OTOMATIS, MANUAL & SWIPE)
+        ----------------------------------------------------------- */
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide-item');
+        const dots = document.querySelectorAll('.slide-dot');
+        let slideInterval;
+
+        function showSlide(index) {
+            if (index >= slides.length) currentSlide = 0;
+            else if (index < 0) currentSlide = slides.length - 1;
+            else currentSlide = index;
+
+            slides.forEach((slide, i) => {
+                slide.classList.toggle('active', i === currentSlide);
+            });
+
+            dots.forEach((dot, i) => {
+                if (i === currentSlide) {
+                    dot.classList.add('w-7', 'bg-white');
+                    dot.classList.remove('w-2', 'bg-white/45');
+                } else {
+                    dot.classList.remove('w-7', 'bg-white');
+                    dot.classList.add('w-2', 'bg-white/45');
+                }
+            });
+        }
+
+        function nextSlide() {
+            showSlide(currentSlide + 1);
+            resetSlideTimer();
+        }
+
+        function prevSlide() {
+            showSlide(currentSlide - 1);
+            resetSlideTimer();
+        }
+
+        function goToSlide(index) {
+            showSlide(index);
+            resetSlideTimer();
+        }
+
+        function startSlideTimer() {
+            slideInterval = setInterval(() => {
+                showSlide(currentSlide + 1);
+            }, 5500);
+        }
+
+        function resetSlideTimer() {
+            clearInterval(slideInterval);
+            startSlideTimer();
+        }
+
+        // Dukungan sentuhan (swipe) pada layar ponsel untuk slideshow
+        const carouselEl = document.getElementById('hero-carousel');
+        let touchStartX = 0;
+        carouselEl.addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0].screenX;
+        }, { passive: true });
+
+        carouselEl.addEventListener('touchend', (e) => {
+            const touchEndX = e.changedTouches[0].screenX;
+            if (touchStartX - touchEndX > 45) nextSlide();
+            if (touchEndX - touchStartX > 45) prevSlide();
+        }, { passive: true });
+
+        // Jeda slideshow saat kursor berada di atas carousel
+        carouselEl.addEventListener('mouseenter', () => clearInterval(slideInterval));
+        carouselEl.addEventListener('mouseleave', () => startSlideTimer());
+
+        /* -----------------------------------------------------------
+           4. RENDER KARTU LOWONGAN & FILTER KATEGORI
+        ----------------------------------------------------------- */
+        let activeCategory = 'Semua';
+
+        function createJobCardHTML(job) {
+            return `
+                <div class="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-sm hover:shadow-lg hover:border-indigo-200 transition-all flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <span class="px-3 py-1 rounded-lg text-xs font-bold bg-indigo-50 text-indigo-700">${job.category}</span>
+                            <span class="text-xs text-slate-400 font-medium">${job.posted}</span>
+                        </div>
+                        <h3 class="text-lg font-extrabold text-slate-900 leading-snug mb-1">${job.title}</h3>
+                        <p class="text-sm font-semibold text-slate-600 mb-3">${job.company}</p>
+                        
+                        <div class="space-y-1.5 text-xs text-slate-500 mb-4">
+                            <div class="flex items-center gap-2">
+                                <span>📍</span>
+                                <span>${job.location}</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span>🕒</span>
+                                <span>${job.type}</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span>💰</span>
+                                <span class="font-semibold text-emerald-700">${job.salary}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="pt-4 border-t border-slate-100 flex items-center gap-2">
+                        <button onclick="openJobModal(${job.id})" class="w-full py-2.5 px-4 rounded-xl bg-indigo-50 hover:bg-indigo-600 text-indigo-700 hover:text-white font-bold text-sm transition-colors">
+                            Lihat Detail & Lamar
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderFeaturedJobs() {
+            const container = document.getElementById('featured-jobs-grid');
+            const featured = jobsData.filter(j => j.featured);
+            container.innerHTML = featured.map(createJobCardHTML).join('');
+        }
+
+        function setJobCategory(category) {
+            activeCategory = category;
+
+            // Update tampilan tombol filter kategori
+            document.querySelectorAll('.cat-btn').forEach(btn => {
+                if (btn.dataset.cat === category) {
+                    btn.classList.add('bg-indigo-600', 'text-white', 'shadow-sm');
+                    btn.classList.remove('bg-white', 'text-slate-700', 'border', 'border-slate-200');
+                } else {
+                    btn.classList.remove('bg-indigo-600', 'text-white', 'shadow-sm');
+                    btn.classList.add('bg-white', 'text-slate-700', 'border', 'border-slate-200');
+                }
+            });
+
+            filterJobs();
+        }
+
+        function filterJobs() {
+            const query = (document.getElementById('job-search-input')?.value || '').toLowerCase().trim();
+            const container = document.getElementById('all-jobs-grid');
+            const countLabel = document.getElementById('job-count-label');
+
+            const filtered = jobsData.filter(job => {
+                const matchCat = activeCategory === 'Semua' || job.category === activeCategory;
+                const matchQuery = !query || 
+                    job.title.toLowerCase().includes(query) || 
+                    job.company.toLowerCase().includes(query) || 
+                    job.location.toLowerCase().includes(query);
+                return matchCat && matchQuery;
+            });
+
+            countLabel.textContent = `Menampilkan ${filtered.length} lowongan${activeCategory !== 'Semua' ? ` pada kategori "${activeCategory}"` : ''}`;
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="col-span-full bg-white rounded-2xl border border-slate-200 p-10 text-center">
+                        <p class="text-3xl mb-2">🔍</p>
+                        <h3 class="text-lg font-bold text-slate-900">Lowongan tidak ditemukan</h3>
+                        <p class="text-sm text-slate-500 mt-1">Coba gunakan kata kunci pencarian lain atau pilih "Semua Kategori".</p>
+                    </div>
+                `;
+            } else {
+                container.innerHTML = filtered.map(createJobCardHTML).join('');
+            }
+        }
+
+        /* -----------------------------------------------------------
+           5. MODAL DETAIL LOWONGAN & ARTIKEL
+        ----------------------------------------------------------- */
+        function openJobModal(jobId) {
+            const job = jobsData.find(j => j.id === jobId);
+            if (!job) return;
+
+            document.getElementById('modal-job-category').textContent = job.category;
+            document.getElementById('modal-job-title').textContent = job.title;
+            document.getElementById('modal-job-company').textContent = `${job.company} • ${job.location}`;
+            document.getElementById('modal-job-type').textContent = job.type;
+            document.getElementById('modal-job-salary').textContent = job.salary;
+            document.getElementById('modal-job-desc').textContent = job.description;
+
+            const reqList = document.getElementById('modal-job-reqs');
+            reqList.innerHTML = job.requirements.map(r => `<li>${r}</li>`).join('');
+
+            // Reset status feedback lamaran
+            document.getElementById('apply-feedback').classList.add('hidden');
+            const applyBtn = document.getElementById('modal-apply-btn');
+            applyBtn.disabled = false;
+            applyBtn.textContent = 'Lamar Posisi Ini';
+            applyBtn.classList.remove('opacity-60', 'cursor-not-allowed');
+
+            const modal = document.getElementById('job-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeJobModal() {
+            const modal = document.getElementById('job-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function triggerApplyFeedback() {
+            document.getElementById('apply-feedback').classList.remove('hidden');
+            const applyBtn = document.getElementById('modal-apply-btn');
+            applyBtn.disabled = true;
+            applyBtn.textContent = 'Terkirim ✓';
+            applyBtn.classList.add('opacity-60', 'cursor-not-allowed');
+        }
+
+        function openArticleModal(index) {
+            const art = articlesData[index];
+            if (!art) return;
+
+            document.getElementById('modal-art-tag').textContent = art.tag;
+            document.getElementById('modal-art-title').textContent = art.title;
+            document.getElementById('modal-art-body').innerHTML = art.content;
+
+            const modal = document.getElementById('article-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeArticleModal() {
+            const modal = document.getElementById('article-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // Tutup modal saat klik area backdrop gelap
+        document.getElementById('job-modal').addEventListener('click', (e) => {
+            if (e.target.id === 'job-modal') closeJobModal();
+        });
+        document.getElementById('article-modal').addEventListener('click', (e) => {
+            if (e.target.id === 'article-modal') closeArticleModal();
+        });
+
+        /* -----------------------------------------------------------
+           6. FORMULIR KONTAK INTERAKTIF
+        ----------------------------------------------------------- */
+        function handleContactSubmit(event) {
+            event.preventDefault();
+            const successBox = document.getElementById('contact-success-box');
+            successBox.classList.remove('hidden');
+            event.target.reset();
+        }
+
+        // Inisialisasi saat halaman dimuat
+        window.addEventListener('DOMContentLoaded', () => {
+            renderFeaturedJobs();
+            filterJobs();
+            startSlideTimer();
+        });
+    </script>
 </body>
 </html>
