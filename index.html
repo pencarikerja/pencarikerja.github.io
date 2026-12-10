@@ -625,17 +625,22 @@
                                     <textarea id="sender-message" rows="4" required placeholder="Tuliskan detail pesan atau informasi lowongan..." class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:border-transparent"></textarea>
                                 </div>
 
-                                <button type="submit" class="w-full py-3.5 px-6 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-md shadow-indigo-600/20 transition-all active:scale-[0.99]">
-                                    Kirim Pesan Sekarang
-                                </button>
+                                <div class="grid sm:grid-cols-2 gap-3 pt-1">
+                                    <button type="submit" id="contact-submit-btn" class="w-full py-3.5 px-5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-md shadow-indigo-600/20 transition-all active:scale-[0.99]">
+                                        ✉️ Kirim via Email
+                                    </button>
+                                    <button type="button" onclick="sendContactViaWhatsApp()" class="w-full py-3.5 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md shadow-emerald-600/20 transition-all active:scale-[0.99]">
+                                        💬 Kirim via WhatsApp
+                                    </button>
+                                </div>
                             </form>
 
                             <!-- Notifikasi Sukses Form -->
                             <div id="contact-success-box" class="hidden mt-5 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm flex items-start gap-3">
                                 <span class="text-lg">✅</span>
                                 <div>
-                                    <p class="font-bold">Terima kasih! Pesan Anda telah tercatat.</p>
-                                    <p class="text-xs mt-0.5 text-emerald-700">Tim redaksi Pencari Kerja Indonesia akan segera meninjau pesan Anda.</p>
+                                    <p id="contact-success-title" class="font-bold">Terima kasih! Pesan Anda siap/telah dikirim.</p>
+                                    <p id="contact-success-desc" class="text-xs mt-0.5 text-emerald-700">Tim redaksi Pencari Kerja Indonesia akan segera meninjau pesan Anda.</p>
                                 </div>
                             </div>
                         </div>
@@ -649,7 +654,7 @@
 
     <!-- ==================== MODAL DETAIL LOWONGAN & LAMAR ==================== -->
     <div id="job-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
-        <div class="bg-white w-full max-w-xl rounded-3xl shadow-2xl border border-slate-200 overflow-hidden animate-[fadeInUp_0.25s_ease-out]">
+        <div class="bg-white w-full max-w-2xl rounded-3xl shadow-2xl border border-slate-200 overflow-hidden animate-[fadeInUp_0.25s_ease-out]">
             <div class="p-6 sm:p-7 border-b border-slate-100 flex items-start justify-between gap-4">
                 <div>
                     <span id="modal-job-category" class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 mb-2">Kategori</span>
@@ -663,7 +668,7 @@
                 </button>
             </div>
 
-            <div class="p-6 sm:p-7 space-y-4 max-h-[65vh] overflow-y-auto text-sm text-slate-600">
+            <div class="p-6 sm:p-7 space-y-5 max-h-[72vh] overflow-y-auto text-sm text-slate-600">
                 <div class="grid grid-cols-2 gap-3 bg-slate-50 p-4 rounded-2xl border border-slate-200/60">
                     <div>
                         <span class="block text-xs text-slate-400 font-semibold">Tipe Kerja</span>
@@ -685,19 +690,66 @@
                     <ul id="modal-job-reqs" class="list-disc pl-5 space-y-1"></ul>
                 </div>
 
-                <!-- Kotak Konfirmasi Lamaran Cepat -->
-                <div id="apply-feedback" class="hidden p-4 rounded-2xl bg-indigo-50 border border-indigo-200 text-indigo-900">
-                    <p class="font-bold text-sm">🎉 Simulasi Lamaran Berhasil Dikirim!</p>
-                    <p class="text-xs mt-1">Siapkan CV PDF terbaru Anda. Pada halaman produksi, tombol ini dapat diarahkan langsung ke email HRD atau portal rekrutmen perusahaan.</p>
+                <!-- Formulir Lamaran Nyata -->
+                <div class="pt-4 border-t border-slate-200">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <h4 class="text-base font-extrabold text-slate-900">📝 Formulir Lamaran Cepat</h4>
+                        <a id="google-form-direct-link" href="#" target="_blank" rel="noopener noreferrer" class="text-xs font-bold text-indigo-600 hover:text-indigo-800 underline">
+                            Atau Lamar via Google Forms ↗
+                        </a>
+                    </div>
+
+                    <form id="job-apply-form" onsubmit="submitJobApplicationEmail(event)" class="space-y-3.5 bg-slate-50/80 p-4 sm:p-5 rounded-2xl border border-slate-200/80">
+                        <div class="grid sm:grid-cols-2 gap-3.5">
+                            <div>
+                                <label for="app-name" class="block text-xs font-bold text-slate-700 mb-1">Nama Lengkap *</label>
+                                <input type="text" id="app-name" required placeholder="Contoh: Budi Santoso" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-600">
+                            </div>
+                            <div>
+                                <label for="app-email" class="block text-xs font-bold text-slate-700 mb-1">Alamat Email *</label>
+                                <input type="email" id="app-email" required placeholder="budi@email.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-600">
+                            </div>
+                        </div>
+
+                        <div class="grid sm:grid-cols-2 gap-3.5">
+                            <div>
+                                <label for="app-phone" class="block text-xs font-bold text-slate-700 mb-1">No. WhatsApp Aktif *</label>
+                                <input type="tel" id="app-phone" required placeholder="0812xxxxxxxx" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-600">
+                            </div>
+                            <div>
+                                <label for="app-cv-link" class="block text-xs font-bold text-slate-700 mb-1">Link CV / Portofolio (Google Drive) *</label>
+                                <input type="url" id="app-cv-link" required placeholder="https://drive.google.com/..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-600">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="app-note" class="block text-xs font-bold text-slate-700 mb-1">Pesan Singkat / Promosi Diri</label>
+                            <textarea id="app-note" rows="2" placeholder="Ceritakan secara singkat pengalaman atau keahlian utama Anda..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-600"></textarea>
+                        </div>
+
+                        <!-- Pilihan Metode Pengiriman Nyata -->
+                        <div class="pt-1 grid sm:grid-cols-2 gap-2.5">
+                            <button type="submit" id="modal-apply-email-btn" class="w-full py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm shadow-md shadow-indigo-600/20 transition-all flex items-center justify-center gap-2">
+                                <span>✉️ Kirim Lamaran via Email</span>
+                            </button>
+                            <button type="button" onclick="submitJobApplicationWhatsApp()" class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm shadow-md shadow-emerald-600/20 transition-all flex items-center justify-center gap-2">
+                                <span>💬 Kirim via WhatsApp</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Kotak Status Pengiriman Lamaran -->
+                <div id="apply-feedback" class="hidden p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900">
+                    <p id="apply-feedback-title" class="font-bold text-sm">✅ Lamaran Diproses!</p>
+                    <p id="apply-feedback-desc" class="text-xs mt-1"></p>
                 </div>
             </div>
 
-            <div class="p-5 sm:px-7 bg-slate-50 border-t border-slate-200/80 flex flex-wrap items-center justify-end gap-3">
-                <button onclick="closeJobModal()" class="px-5 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-semibold text-sm hover:bg-slate-100 transition-colors">
+            <div class="p-4 sm:px-7 bg-slate-50 border-t border-slate-200/80 flex items-center justify-between gap-3">
+                <span class="text-[11px] text-slate-400">Pastikan link Google Drive CV diatur ke akses publik.</span>
+                <button onclick="closeJobModal()" class="px-5 py-2 rounded-xl border border-slate-300 text-slate-700 font-semibold text-xs sm:text-sm hover:bg-slate-100 transition-colors">
                     Tutup
-                </button>
-                <button id="modal-apply-btn" onclick="triggerApplyFeedback()" class="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-md shadow-indigo-600/20 transition-all">
-                    Lamar Posisi Ini
                 </button>
             </div>
         </div>
@@ -772,8 +824,28 @@
 
     <!-- ==================== JAVASCRIPT LOGIC ==================== -->
     <script>
-        // Set Tahun Dinamis di Footer
+        /* ===========================================================
+           0. KONFIGURASI TERPUSAT PENGIRIMAN LAMARAN & KONTAK (EDIT DI SINI)
+           -----------------------------------------------------------
+           - emailTujuan: Alamat email penerima lamaran & pesan kontak.
+           - nomorWhatsApp: Format internasional tanpa tanda '+' (contoh: 6281234567890).
+           - formspreeEndpoint: Isi URL dari Formspree.io (contoh: "https://formspree.io/f/abcdwxyz").
+             Jika dibiarkan kosong (""), sistem otomatis membuka aplikasi email (mailto:) dengan isi terformat rapi!
+           - googleFormUrl: Tautan Google Forms alternatif untuk pengumpulan CV.
+        =========================================================== */
+        const CONFIG = {
+            emailTujuan: "rekrutmen@pencarikerja.id",
+            nomorWhatsApp: "6281234567890",
+            formspreeEndpoint: "",
+            googleFormUrl: "https://forms.google.com"
+        };
+
+        // Set Tahun Dinamis di Footer & Tautan Google Form
         document.getElementById('current-year').textContent = new Date().getFullYear();
+        const gformLinkEl = document.getElementById('google-form-direct-link');
+        if (gformLinkEl) {
+            gformLinkEl.href = CONFIG.googleFormUrl;
+        }
 
         /* -----------------------------------------------------------
            1. DATA LOWONGAN KERJA & ARTIKEL TIPS KARIER
@@ -1139,11 +1211,14 @@
         }
 
         /* -----------------------------------------------------------
-           5. MODAL DETAIL LOWONGAN & ARTIKEL
+           5. MODAL DETAIL LOWONGAN, PENGIRIMAN LAMARAN NYATA & ARTIKEL
         ----------------------------------------------------------- */
+        let selectedJob = null;
+
         function openJobModal(jobId) {
             const job = jobsData.find(j => j.id === jobId);
             if (!job) return;
+            selectedJob = job;
 
             document.getElementById('modal-job-category').textContent = job.category;
             document.getElementById('modal-job-title').textContent = job.title;
@@ -1155,12 +1230,12 @@
             const reqList = document.getElementById('modal-job-reqs');
             reqList.innerHTML = job.requirements.map(r => `<li>${r}</li>`).join('');
 
-            // Reset status feedback lamaran
+            // Reset form & status feedback lamaran
+            document.getElementById('job-apply-form').reset();
             document.getElementById('apply-feedback').classList.add('hidden');
-            const applyBtn = document.getElementById('modal-apply-btn');
-            applyBtn.disabled = false;
-            applyBtn.textContent = 'Lamar Posisi Ini';
-            applyBtn.classList.remove('opacity-60', 'cursor-not-allowed');
+            const emailBtn = document.getElementById('modal-apply-email-btn');
+            emailBtn.disabled = false;
+            emailBtn.innerHTML = '<span>✉️ Kirim Lamaran via Email</span>';
 
             const modal = document.getElementById('job-modal');
             modal.classList.remove('hidden');
@@ -1173,12 +1248,138 @@
             modal.classList.remove('flex');
         }
 
-        function triggerApplyFeedback() {
-            document.getElementById('apply-feedback').classList.remove('hidden');
-            const applyBtn = document.getElementById('modal-apply-btn');
-            applyBtn.disabled = true;
-            applyBtn.textContent = 'Terkirim ✓';
-            applyBtn.classList.add('opacity-60', 'cursor-not-allowed');
+        function showApplyFeedback(title, desc, isError = false) {
+            const box = document.getElementById('apply-feedback');
+            const titleEl = document.getElementById('apply-feedback-title');
+            const descEl = document.getElementById('apply-feedback-desc');
+
+            box.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-200', 'text-emerald-900', 'bg-amber-50', 'border-amber-200', 'text-amber-900');
+            if (isError) {
+                box.classList.add('bg-amber-50', 'border-amber-200', 'text-amber-900');
+            } else {
+                box.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-900');
+            }
+
+            titleEl.textContent = title;
+            descEl.textContent = desc;
+        }
+
+        function getApplicantFormValues() {
+            return {
+                nama: document.getElementById('app-name').value.trim(),
+                email: document.getElementById('app-email').value.trim(),
+                whatsapp: document.getElementById('app-phone').value.trim(),
+                cvLink: document.getElementById('app-cv-link').value.trim(),
+                pesan: document.getElementById('app-note').value.trim() || "-"
+            };
+        }
+
+        async function submitJobApplicationEmail(event) {
+            event.preventDefault();
+            if (!selectedJob) return;
+
+            const data = getApplicantFormValues();
+            const emailBtn = document.getElementById('modal-apply-email-btn');
+
+            // Jika Formspree Endpoint dikonfigurasi, kirim langsung via Fetch API (AJAX)
+            if (CONFIG.formspreeEndpoint && CONFIG.formspreeEndpoint.startsWith("http")) {
+                emailBtn.disabled = true;
+                emailBtn.innerHTML = '<span>Mengirim...</span>';
+
+                try {
+                    const response = await fetch(CONFIG.formspreeEndpoint, {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json",
+                            "Accept": "application/json"
+                        },
+                        body: JSON.stringify({
+                            _subject: `Lamaran Baru: ${selectedJob.title} - ${data.nama}`,
+                            posisi: selectedJob.title,
+                            perusahaan: selectedJob.company,
+                            nama_pelamar: data.nama,
+                            email_pelamar: data.email,
+                            no_whatsapp: data.whatsapp,
+                            link_cv_portofolio: data.cvLink,
+                            pesan_singkat: data.pesan
+                        })
+                    });
+
+                    if (response.ok) {
+                        showApplyFeedback(
+                            "✅ Lamaran Berhasil Terkirim ke Email!",
+                            `Data lamaran Anda untuk posisi ${selectedJob.title} telah dikirim ke ${CONFIG.emailTujuan}.`
+                        );
+                        document.getElementById('job-apply-form').reset();
+                    } else {
+                        throw new Error("Gagal mengirim via Formspree");
+                    }
+                } catch (err) {
+                    showApplyFeedback(
+                        "⚠️ Mengalihkan ke Aplikasi Email...",
+                        "Terjadi kendala koneksi endpoint, membuka aplikasi email perangkat Anda secara otomatis.",
+                        true
+                    );
+                    openMailtoApplication(data);
+                } finally {
+                    emailBtn.disabled = false;
+                    emailBtn.innerHTML = '<span>✉️ Kirim Lamaran via Email</span>';
+                }
+            } else {
+                // Fallback otomatis ke mailto: agar langsung bekerja tanpa setup tambahan
+                openMailtoApplication(data);
+                showApplyFeedback(
+                    "✉️ Membuka Aplikasi Email Anda...",
+                    `Draf lamaran untuk posisi ${selectedJob.title} sudah disiapkan menuju ${CONFIG.emailTujuan}. Silakan tekan tombol Kirim (Send) pada aplikasi email Anda.`
+                );
+            }
+        }
+
+        function openMailtoApplication(data) {
+            const subject = encodeURIComponent(`Lamaran Kerja: ${selectedJob.title} - ${data.nama}`);
+            const body = encodeURIComponent(
+                `Halo Tim Rekrutmen ${selectedJob.company},\n\n` +
+                `Saya bermaksud melamar untuk posisi berikut:\n` +
+                `• Posisi: ${selectedJob.title}\n` +
+                `• Perusahaan: ${selectedJob.company}\n\n` +
+                `Data Pelamar:\n` +
+                `• Nama Lengkap: ${data.nama}\n` +
+                `• Email: ${data.email}\n` +
+                `• No. WhatsApp: ${data.whatsapp}\n` +
+                `• Link CV / Portofolio: ${data.cvLink}\n\n` +
+                `Catatan Singkat:\n${data.pesan}\n\n` +
+                `Terima kasih atas perhatian Bapak/Ibu.`
+            );
+            window.location.href = `mailto:${CONFIG.emailTujuan}?subject=${subject}&body=${body}`;
+        }
+
+        function submitJobApplicationWhatsApp() {
+            const form = document.getElementById('job-apply-form');
+            if (!form.checkValidity()) {
+                form.reportValidity();
+                return;
+            }
+            if (!selectedJob) return;
+
+            const data = getApplicantFormValues();
+            const text = encodeURIComponent(
+                `Halo Tim Rekrutmen *${selectedJob.company}*, saya ingin melamar pekerjaan melalui portal *pencarikerja.github.io*:\n\n` +
+                `*Posisi:* ${selectedJob.title}\n` +
+                `*Nama Lengkap:* ${data.nama}\n` +
+                `*Email:* ${data.email}\n` +
+                `*No. WhatsApp:* ${data.whatsapp}\n` +
+                `*Link CV/Portofolio:* ${data.cvLink}\n` +
+                `*Pesan Singkat:* ${data.pesan}\n\n` +
+                `Terima kasih.`
+            );
+
+            const waUrl = `https://wa.me/${CONFIG.nomorWhatsApp}?text=${text}`;
+            window.open(waUrl, '_blank', 'noopener,noreferrer');
+
+            showApplyFeedback(
+                "💬 WhatsApp Dibuka!",
+                `Pesan lamaran untuk ${selectedJob.title} telah diformat otomatis menuju nomor WhatsApp rekrutmen.`
+            );
         }
 
         function openArticleModal(index) {
@@ -1209,13 +1410,74 @@
         });
 
         /* -----------------------------------------------------------
-           6. FORMULIR KONTAK INTERAKTIF
+           6. FORMULIR KONTAK INTERAKTIF (EMAIL & WHATSAPP)
         ----------------------------------------------------------- */
-        function handleContactSubmit(event) {
+        async function handleContactSubmit(event) {
             event.preventDefault();
+            const nama = document.getElementById('sender-name').value.trim();
+            const email = document.getElementById('sender-email').value.trim();
+            const topik = document.getElementById('sender-topic').value;
+            const pesan = document.getElementById('sender-message').value.trim();
+
             const successBox = document.getElementById('contact-success-box');
-            successBox.classList.remove('hidden');
-            event.target.reset();
+            const successTitle = document.getElementById('contact-success-title');
+            const successDesc = document.getElementById('contact-success-desc');
+            const submitBtn = document.getElementById('contact-submit-btn');
+
+            if (CONFIG.formspreeEndpoint && CONFIG.formspreeEndpoint.startsWith("http")) {
+                submitBtn.disabled = true;
+                submitBtn.textContent = "Mengirim...";
+                try {
+                    const res = await fetch(CONFIG.formspreeEndpoint, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+                        body: JSON.stringify({ _subject: `[Kontak Web] ${topik} - ${nama}`, nama, email, topik, pesan })
+                    });
+                    if (res.ok) {
+                        successTitle.textContent = "Terima kasih! Pesan Anda telah terkirim.";
+                        successDesc.textContent = `Pesan Anda telah diteruskan ke ${CONFIG.emailTujuan}.`;
+                        successBox.classList.remove('hidden');
+                        event.target.reset();
+                    }
+                } catch (e) {
+                    openMailtoContact(nama, email, topik, pesan);
+                } finally {
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = "✉️ Kirim via Email";
+                }
+            } else {
+                openMailtoContact(nama, email, topik, pesan);
+                successTitle.textContent = "Membuka Aplikasi Email Anda...";
+                successDesc.textContent = `Silakan selesaikan pengiriman pesan ke ${CONFIG.emailTujuan} melalui aplikasi email Anda.`;
+                successBox.classList.remove('hidden');
+            }
+        }
+
+        function openMailtoContact(nama, email, topik, pesan) {
+            const subject = encodeURIComponent(`[PencariKerja.id] ${topik} - ${nama}`);
+            const body = encodeURIComponent(`Nama: ${nama}\nEmail: ${email}\nKeperluan: ${topik}\n\nPesan:\n${pesan}`);
+            window.location.href = `mailto:${CONFIG.emailTujuan}?subject=${subject}&body=${body}`;
+        }
+
+        function sendContactViaWhatsApp() {
+            const form = document.getElementById('contact-form');
+            if (!form.checkValidity()) {
+                form.reportValidity();
+                return;
+            }
+            const nama = document.getElementById('sender-name').value.trim();
+            const email = document.getElementById('sender-email').value.trim();
+            const topik = document.getElementById('sender-topic').value;
+            const pesan = document.getElementById('sender-message').value.trim();
+
+            const text = encodeURIComponent(
+                `Halo Admin *pencarikerja.github.io*,\n\n` +
+                `*Keperluan:* ${topik}\n` +
+                `*Nama:* ${nama}\n` +
+                `*Email:* ${email}\n` +
+                `*Pesan:* ${pesan}`
+            );
+            window.open(`https://wa.me/${CONFIG.nomorWhatsApp}?text=${text}`, '_blank', 'noopener,noreferrer');
         }
 
         // Inisialisasi saat halaman dimuat
